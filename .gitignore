@@ -8,7 +8,6 @@ out-tsc
 __pycache__/
 *.py[cod]
 /data/*.db
-/exports/
 .expo
 .expo-shared
 .next
