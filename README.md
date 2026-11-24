@@ -3,19 +3,24 @@
 A desktop taxi booking application built with Python, Tkinter, and SQLite. It has
 separate customer, driver, and administrator accounts.
 
-## Run
+## Open and run in VS Code
 
-Use Python with Tkinter installed, then run:
+1. Extract the project ZIP and open the extracted folder in VS Code.
+2. Select a Python 3.10+ interpreter in VS Code.
+3. Make sure Tkinter is available. Windows and macOS installers from
+   python.org normally include it. On Linux, install the Tk support package for
+   your Python version (for example, `python3-tk` on Ubuntu).
+4. Open the VS Code terminal and run:
 
-```sh
-python main.py
+```text
+Windows:      py main.py
+macOS/Linux:  python3 main.py
 ```
 
-The first launch asks you to create the administrator account. The SQLite
-database is created automatically at `data/taxi_booking.db`.
+No `pip install` step is needed. The app uses only Python's standard library.
 
-If your default Python installation does not include Tkinter, the project
-workflow runs the app with Python 3.11 and Tkinter through Nix.
+On the first launch, create the administrator account. SQLite creates
+`data/taxi_booking.db` automatically beside the app.
 
 ## Accounts and roles
 
@@ -38,5 +43,5 @@ bookings remain in the database for record keeping.
 ## Tests
 
 ```sh
-python -m unittest discover -s tests
+python -m unittest discover -s tests -v
 ```
