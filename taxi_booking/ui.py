@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import tkinter as tk
 import sqlite3
+from math import ceil
+from pathlib import Path
 from tkinter import messagebox, ttk
 
 from taxi_booking.database import Database
@@ -19,33 +21,87 @@ class TaxiBookingApp(tk.Tk):
         self.current_user: dict | None = None
 
         self.title("CityRide | Taxi Booking System")
-        self.geometry("1040x700")
-        self.minsize(880, 600)
-        self.configure(bg="#f3f6fa")
+        self.geometry("1160x760")
+        self.minsize(980, 660)
+        self.configure(bg="#f2f6f3")
         self._configure_styles()
         self.show_initial_screen()
 
     def _configure_styles(self) -> None:
         style = ttk.Style(self)
         style.theme_use("clam")
-        style.configure("TFrame", background="#f3f6fa")
+        style.configure("TFrame", background="#f2f6f3")
         style.configure("Card.TFrame", background="#ffffff")
-        style.configure("TLabel", background="#f3f6fa", foreground="#172b4d")
-        style.configure("Card.TLabel", background="#ffffff", foreground="#172b4d")
+        style.configure("TLabel", background="#f2f6f3", foreground="#183330")
+        style.configure("Card.TLabel", background="#ffffff", foreground="#183330")
         style.configure(
             "Title.TLabel",
-            background="#f3f6fa",
-            foreground="#13233b",
+            background="#f2f6f3",
+            foreground="#163634",
             font=("TkDefaultFont", 22, "bold"),
         )
         style.configure(
             "Subtitle.TLabel",
-            background="#f3f6fa",
-            foreground="#63738a",
+            background="#f2f6f3",
+            foreground="#647773",
             font=("TkDefaultFont", 10),
         )
         style.configure("TButton", padding=(12, 8))
         style.configure("Accent.TButton", padding=(12, 8), font=("TkDefaultFont", 10, "bold"))
+        style.configure("Hero.TFrame", background="#123d39")
+        style.configure("Hero.TLabel", background="#123d39", foreground="#f4f7ef")
+        style.configure(
+            "HeroTitle.TLabel",
+            background="#123d39",
+            foreground="#f7f8f1",
+            font=("TkDefaultFont", 29, "bold"),
+            wraplength=430,
+        )
+        style.configure(
+            "HeroCopy.TLabel",
+            background="#123d39",
+            foreground="#c4d8d1",
+            font=("TkDefaultFont", 11),
+            wraplength=390,
+        )
+        style.configure(
+            "HeroEyebrow.TLabel",
+            background="#123d39",
+            foreground="#dcf277",
+            font=("TkDefaultFont", 9, "bold"),
+        )
+        style.configure("BrandMark.TLabel", background="#dcf277", foreground="#123d39",
+                        font=("TkDefaultFont", 10, "bold"), padding=(9, 7))
+        style.configure("ImagePanel.TFrame", background="#dce9da")
+        style.configure("ImagePhoto.TLabel", background="#dce9da")
+        style.configure(
+            "ImageCaption.TLabel",
+            background="#dce9da",
+            foreground="#30504a",
+            font=("TkDefaultFont", 9, "bold"),
+        )
+        style.configure("Auth.TFrame", background="#ffffff")
+        style.configure("AuthEyebrow.TLabel", background="#ffffff", foreground="#688078",
+                        font=("TkDefaultFont", 9, "bold"))
+        style.configure("AuthTitle.TLabel", background="#ffffff", foreground="#173733",
+                        font=("TkDefaultFont", 25, "bold"))
+        style.configure("AuthCopy.TLabel", background="#ffffff", foreground="#71817c",
+                        font=("TkDefaultFont", 10), wraplength=350)
+        style.configure("AuthFoot.TLabel", background="#ffffff", foreground="#82918d",
+                        font=("TkDefaultFont", 9))
+        style.configure("Primary.TButton", background="#d9f078", foreground="#173733",
+                        font=("TkDefaultFont", 10, "bold"), padding=(14, 12), borderwidth=0)
+        style.map(
+            "Primary.TButton",
+            background=[("active", "#c9e45e"), ("pressed", "#b5d04e")],
+            foreground=[("disabled", "#71817c")],
+        )
+        style.configure("Secondary.TButton", background="#eef3ef", foreground="#21423d",
+                        padding=(12, 10), borderwidth=0)
+        style.map("Secondary.TButton", background=[("active", "#e2ebe4")])
+        style.configure("Auth.TCombobox", padding=(10, 10), fieldbackground="#f6f8f6",
+                        background="#f6f8f6", foreground="#183330", arrowcolor="#31544b")
+        style.map("Auth.TCombobox", fieldbackground=[("readonly", "#f6f8f6")])
         style.configure(
             "Treeview",
             background="#ffffff",
@@ -160,43 +216,144 @@ class TaxiBookingApp(tk.Tk):
         ).pack(fill="x", pady=(18, 0))
 
     def show_login(self) -> None:
-        page = self._base_page(
-            "Welcome to CityRide",
-            "Sign in to book a taxi, view assigned trips, or manage bookings.",
-        )
-        card = ttk.Frame(page, style="Card.TFrame", padding=22)
-        card.pack(anchor="n", fill="x", padx=100)
+        self._clear()
+        page = ttk.Frame(self, padding=22)
+        page.pack(fill="both", expand=True)
+        page.columnconfigure(0, weight=1)
+        page.rowconfigure(0, weight=1)
 
-        ttk.Label(card, text="Your role", style="Card.TLabel").pack(anchor="w", pady=(0, 4))
+        layout = ttk.Frame(page)
+        layout.grid(row=0, column=0, sticky="nsew")
+        layout.columnconfigure(0, weight=1, uniform="login-columns")
+        layout.columnconfigure(1, weight=1, uniform="login-columns")
+        layout.rowconfigure(0, weight=1)
+
+        hero = ttk.Frame(layout, style="Hero.TFrame", padding=(34, 30))
+        hero.grid(row=0, column=0, sticky="nsew", padx=(0, 10))
+        auth_panel = ttk.Frame(layout, style="Auth.TFrame", padding=(44, 38))
+        auth_panel.grid(row=0, column=1, sticky="nsew", padx=(10, 0))
+
+        brand_row = ttk.Frame(hero, style="Hero.TFrame")
+        brand_row.pack(fill="x")
+        ttk.Label(brand_row, text="CR", style="BrandMark.TLabel").pack(side="left")
+        ttk.Label(
+            brand_row,
+            text="CITYRIDE",
+            style="Hero.TLabel",
+            font=("TkDefaultFont", 13, "bold"),
+        ).pack(side="left", padx=(10, 0))
+        ttk.Label(
+            hero,
+            text="YOUR CITY. YOUR RIDE.",
+            style="HeroEyebrow.TLabel",
+        ).pack(anchor="w", pady=(34, 10))
+        ttk.Label(
+            hero,
+            text="A better way\nto get there.",
+            style="HeroTitle.TLabel",
+        ).pack(anchor="w")
+        ttk.Label(
+            hero,
+            text="Book a ride, meet your driver, and move through the day with less waiting.",
+            style="HeroCopy.TLabel",
+        ).pack(anchor="w", pady=(12, 20))
+
+        image_panel = ttk.Frame(hero, style="ImagePanel.TFrame", padding=(12, 10))
+        image_panel.pack(fill="both", expand=True, pady=(0, 18))
+        image_path = Path(__file__).resolve().parent / "assets" / "cityride_taxi.png"
+        try:
+            taxi_image = tk.PhotoImage(file=str(image_path))
+            scale = max(1, ceil(max(taxi_image.width() / 450, taxi_image.height() / 300)))
+            if scale > 1:
+                taxi_image = taxi_image.subsample(scale, scale)
+            self._taxi_hero_image = taxi_image
+            ttk.Label(
+                image_panel,
+                image=self._taxi_hero_image,
+                style="ImagePhoto.TLabel",
+            ).pack(
+                fill="both", expand=True
+            )
+        except (tk.TclError, OSError):
+            ttk.Label(
+                image_panel,
+                text="Taxi image could not be loaded.",
+                style="ImageCaption.TLabel",
+            ).pack(fill="both", expand=True)
+
+        ttk.Label(
+            image_panel,
+            text="CITYRIDE  /  READY WHEN YOU ARE",
+            style="ImageCaption.TLabel",
+        ).pack(anchor="center", pady=(0, 5))
+        ttk.Label(
+            hero,
+            text="CUSTOMER BOOKINGS     •     DRIVER TRIPS     •     ADMIN TOOLS",
+            style="HeroEyebrow.TLabel",
+            wraplength=430,
+        ).pack(anchor="w")
+
+        ttk.Label(
+            auth_panel,
+            text="CITYRIDE ACCOUNT",
+            style="AuthEyebrow.TLabel",
+        ).pack(anchor="w", pady=(12, 10))
+        ttk.Label(auth_panel, text="Welcome back", style="AuthTitle.TLabel").pack(
+            anchor="w"
+        )
+        ttk.Label(
+            auth_panel,
+            text="Sign in to continue to your CityRide workspace.",
+            style="AuthCopy.TLabel",
+        ).pack(anchor="w", pady=(8, 28))
+
+        ttk.Label(
+            auth_panel,
+            text="I am signing in as",
+            style="Card.TLabel",
+        ).pack(anchor="w", pady=(0, 6))
         role = ttk.Combobox(
-            card,
+            auth_panel,
             values=("Customer", "Driver", "Administrator"),
             state="readonly",
-            width=34,
+            style="Auth.TCombobox",
         )
         role.current(0)
-        role.pack(fill="x")
-        username = self._entry(card, "Username")
-        password = self._entry(card, "Password", show="●")
+        role.pack(fill="x", pady=(0, 8))
+        username = self._entry(auth_panel, "Username")
+        password = self._entry(auth_panel, "Password", show="●")
         password.bind("<Return>", lambda _event: sign_in())
 
         def sign_in() -> None:
             role_value = role.get().lower()
             try:
                 self.current_user = self.auth.login(username.get(), password.get(), role_value)
-            except ValueError as error:
+            except (ValueError, sqlite3.Error, OSError) as error:
                 messagebox.showerror("Sign in failed", str(error), parent=self)
                 return
             self.show_dashboard()
 
-        ttk.Button(card, text="Sign in", style="Accent.TButton", command=sign_in).pack(
-            fill="x", pady=(18, 8)
-        )
         ttk.Button(
-            card,
+            auth_panel,
+            text="Sign in",
+            style="Primary.TButton",
+            command=sign_in,
+        ).pack(fill="x", pady=(22, 10))
+        ttk.Button(
+            auth_panel,
             text="Create a customer account",
+            style="Secondary.TButton",
             command=self.show_customer_registration,
         ).pack(fill="x")
+        ttk.Separator(auth_panel).pack(fill="x", pady=(24, 16))
+        ttk.Label(
+            auth_panel,
+            text="Your account type controls the trips and tools you can access.",
+            style="AuthFoot.TLabel",
+            wraplength=350,
+        ).pack(anchor="w")
+
+        username.focus_set()
 
     def show_customer_registration(self) -> None:
         page = self._base_page(
