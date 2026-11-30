@@ -1,6 +1,6 @@
 # CityRide Taxi Booking System
 
-A desktop taxi booking application built with Python, Tkinter, and SQLite. It has
+A desktop taxi booking application built with Python, Tkinter, and MySQL. It has
 separate customer, driver, and administrator accounts.
 
 ## Open and run in VS Code
@@ -17,10 +17,31 @@ Windows:      py main.py
 macOS/Linux:  python3 main.py
 ```
 
-No `pip install` step is needed. The app uses only Python's standard library.
+Install the MySQL connector:
 
-On the first launch, create the administrator account. SQLite creates
-`data/taxi_booking.db` automatically beside the app.
+```text
+py -m pip install -r requirements.txt
+```
+
+Configure the MySQL connection using environment variables. The app does not
+prompt for or store the password in source code.
+
+```text
+set MYSQL_HOST=localhost
+set MYSQL_PORT=3306
+set MYSQL_DATABASE=taxi_booking
+set MYSQL_USER=root
+set MYSQL_PASSWORD=your-mysql-password
+py main.py
+```
+
+To persist the password for your Windows user, run
+`setx MYSQL_PASSWORD "your-mysql-password"` and restart VS Code. Keep the real
+password out of source files and Git.
+
+On the first launch, create the administrator account. The app creates the
+`taxi_booking` database and required tables automatically when permitted by
+the MySQL account.
 
 ## Accounts and roles
 
@@ -35,7 +56,10 @@ On the first launch, create the administrator account. SQLite creates
 Enter pickup times as `YYYY-MM-DD HH:MM` and provide an estimated duration in
 minutes. The administrator cannot assign a driver to overlapping assigned
 trips. A customer's assigned booking is checked again if the customer changes
-its time or duration.
+its time or duration. In the booking form, pickup and destination fields
+autocomplete common places and locations from that customer's previous rides;
+custom addresses are also accepted. Use the calendar and time picker to choose
+a future pickup time.
 
 Passwords are salted and hashed using Python's standard library. Cancelled
 bookings remain in the database for record keeping.

@@ -17,7 +17,10 @@ USERNAME_PATTERN = re.compile(r"^[A-Za-z0-9_.-]{3,32}$")
 PHONE_PATTERN = re.compile(r"^\+?[0-9][0-9 -]{3,23}[0-9]$")
 
 
+# OOP: authentication rules are encapsulated in a service that uses Database by composition.
 class AuthService:
+    """Validate account data and authenticate users using the database layer."""
+
     def __init__(self, database: Database) -> None:
         self.database = database
 
@@ -31,6 +34,20 @@ class AuthService:
             full_name.strip(),
             phone.strip(),
             "customer",
+            salt,
+            password_hash,
+        )
+
+    def register_administrator(
+        self, username: str, full_name: str, phone: str, password: str
+    ) -> int:
+        self._validate_user_fields(username, full_name, phone, password)
+        salt, password_hash = self._hash_password(password)
+        return self.database.create_user(
+            username.strip(),
+            full_name.strip(),
+            phone.strip(),
+            "administrator",
             salt,
             password_hash,
         )
@@ -98,6 +115,7 @@ class AuthService:
 
     @staticmethod
     def _hash_password(password: str) -> tuple[bytes, bytes]:
+        # A unique salt prevents matching passwords from producing matching hashes.
         salt = secrets.token_bytes(16)
         password_hash = hashlib.pbkdf2_hmac(
             "sha256",
@@ -115,12 +133,17 @@ class AuthService:
             salt,
             PASSWORD_ITERATIONS,
         )
+        # Constant-time comparison avoids leaking how much of the hash matched.
         return hmac.compare_digest(actual_hash, expected_hash)
 
 
+# OOP: booking rules stay separate from both the UI and the persistence implementation.
 class BookingService:
+    """Apply booking rules before delegating persistence to Database."""
+
     def __init__(self, database: Database, now_provider=datetime.now) -> None:
         self.database = database
+        # Injectable time keeps future-pickup validation deterministic in tests.
         self.now_provider = now_provider
 
     def create_booking(
@@ -194,6 +217,7 @@ class BookingService:
             raise ValueError("Trip duration must be a whole number of minutes.") from error
         if not 1 <= duration <= 1440:
             raise ValueError("Trip duration must be between 1 and 1440 minutes.")
+        # Store a normalized timestamp so database comparisons use one format.
         return (
             clean_pickup,
             clean_destination,

@@ -4,9 +4,11 @@ import tempfile
 import unittest
 from datetime import datetime
 from pathlib import Path
+from unittest.mock import Mock
 
 from taxi_booking.database import Database
 from taxi_booking.services import AuthService, BookingService
+from taxi_booking.ui import TaxiBookingApp
 
 
 class TaxiBookingServiceTests(unittest.TestCase):
@@ -46,6 +48,13 @@ class TaxiBookingServiceTests(unittest.TestCase):
             duration,
         )
 
+    def test_initial_screen_shows_login_without_requiring_existing_admin(self) -> None:
+        screen = Mock()
+        TaxiBookingApp.show_initial_screen(screen)
+
+        screen.show_login.assert_called_once_with()
+        screen.database.administrator_exists.assert_not_called()
+
     def test_login_requires_matching_role_and_password(self) -> None:
         user = self.auth.login("rider01", "riderpass1", "customer")
         self.assertEqual(user["id"], self.customer_id)
@@ -53,6 +62,19 @@ class TaxiBookingServiceTests(unittest.TestCase):
             self.auth.login("rider01", "wrongpass", "customer")
         with self.assertRaisesRegex(ValueError, "incorrect"):
             self.auth.login("rider01", "riderpass1", "driver")
+
+    def test_multiple_administrators_and_drivers_can_be_registered(self) -> None:
+        second_admin_id = self.auth.register_administrator(
+            "admin02", "Second Admin", "12345678", "adminpass2"
+        )
+        second_driver_id = self.auth.create_driver(
+            "driver03", "Driver Three", "12345678", "driverpass3"
+        )
+
+        admin = self.auth.login("admin02", "adminpass2", "administrator")
+        driver = self.auth.login("driver03", "driverpass3", "driver")
+        self.assertEqual(admin["id"], second_admin_id)
+        self.assertEqual(driver["id"], second_driver_id)
 
     def test_overlapping_driver_assignments_are_rejected(self) -> None:
         first = self._create_booking("2035-01-02 10:00", 60)
